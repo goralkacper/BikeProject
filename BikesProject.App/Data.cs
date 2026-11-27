@@ -8,7 +8,7 @@ public class Data(List<Ride> rides, List<Station> stations, List<WeatherData> we
 }
 
 public record WeatherData(
-    DateOnly Day,
+    DateOnly Date,
     WeatherCode Weather,
     TimeOnly Sunrise,
     TimeOnly Sunset,
