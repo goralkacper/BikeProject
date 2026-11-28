@@ -5,7 +5,7 @@ namespace BikesProject.App;
 public class FileLoader(string dataPath, string weatherPath)
 {
     readonly string _dataPath = dataPath;
-    string _weatherPath = weatherPath;
+    readonly string _weatherPath = weatherPath;
 
     public (List<Ride>, List<Station>) GetRidesAndStations()
     {
@@ -15,6 +15,7 @@ public class FileLoader(string dataPath, string weatherPath)
         using var file = File.OpenRead(_dataPath);
         using var reader = new StreamReader(file);
 
+        reader.ReadLine();
         while (reader.ReadLine() is { } line)
         {
             var lineElements = line.Split(',');
@@ -24,45 +25,49 @@ public class FileLoader(string dataPath, string weatherPath)
             }
 
             var id = lineElements[0];
-            var bike = lineElements[1] == "classic_bike" ? BikeType.ClassicBike : BikeType.ElectricBike;
-            if (!DateTime.TryParse(lineElements[2], out var start))
+            var bike = lineElements[1].Trim("\"").CompareTo("classic_bike", StringComparison.OrdinalIgnoreCase) == 0
+                ? BikeType.ClassicBike
+                : BikeType.ElectricBike;
+            if (!DateTime.TryParse(lineElements[2].Trim("\""), CultureInfo.InvariantCulture, out var start))
             {
                 continue;
             }
-            if (!DateTime.TryParse(lineElements[3], out var end))
+            if (!DateTime.TryParse(lineElements[3].Trim("\""), CultureInfo.InvariantCulture, out var end))
             {
                 continue;
             }
-            var startStationId = lineElements[4];
+            var startStationId = lineElements[5].Trim("\"").ToString();
             if (!stations.Any(s => s.Id == startStationId))
             {
-                var startStationName = lineElements[5];
-                if (!float.TryParse(lineElements[8], CultureInfo.InvariantCulture, out var startLatitude))
+                var startStationName = lineElements[4].Trim("\"").ToString();
+                if (!float.TryParse(lineElements[8].Trim("\""), CultureInfo.InvariantCulture, out var startLatitude))
                 {
                     continue;
                 }
-                if (!float.TryParse(lineElements[9], CultureInfo.InvariantCulture, out var startLongitude))
+                if (!float.TryParse(lineElements[9].Trim("\""), CultureInfo.InvariantCulture, out var startLongitude))
                 {
                     continue;
                 }
                 stations.Add(new Station(startStationId, startStationName, startLatitude, startLongitude));
             }
-            var endStationId = lineElements[6];
+            var endStationId = lineElements[7].Trim("\"").ToString();
             if (!stations.Any(s => s.Id == endStationId))
             {
-                var endStationName = lineElements[7];
-                if (!float.TryParse(lineElements[10], CultureInfo.InvariantCulture, out var endLatitude))
+                var endStationName = lineElements[6].Trim("\"").ToString();
+                if (!float.TryParse(lineElements[10].Trim("\""), CultureInfo.InvariantCulture, out var endLatitude))
                 {
                     continue;
                 }
-                if (!float.TryParse(lineElements[11], CultureInfo.InvariantCulture, out var endLongitude))
+                if (!float.TryParse(lineElements[11].Trim("\""), CultureInfo.InvariantCulture, out var endLongitude))
                 {
                     continue;
                 }
                 stations.Add(new Station(endStationId, endStationName, endLatitude, endLongitude));
             }
             var subscription =
-                lineElements[12] == "member" ? SubscriptionType.Member : SubscriptionType.Casual;
+                lineElements[12].Trim("\"").CompareTo("member", StringComparison.OrdinalIgnoreCase) == 0
+                    ? SubscriptionType.Member
+                    : SubscriptionType.Casual;
 
             rides.Add(new Ride(id, bike, start, end, startStationId, endStationId, subscription));
         }
@@ -76,6 +81,7 @@ public class FileLoader(string dataPath, string weatherPath)
         using var file = File.OpenRead(_weatherPath);
         using var reader = new StreamReader(file);
 
+        reader.ReadLine();
         while (reader.ReadLine() is { } line)
         {
             var lineElements = line.Split(',');
@@ -84,7 +90,7 @@ public class FileLoader(string dataPath, string weatherPath)
                 continue;
             }
 
-            if (!DateOnly.TryParse(lineElements[0], out var date))
+            if (!DateOnly.TryParse(lineElements[0], CultureInfo.InvariantCulture, out var date))
             {
                 continue;
             }
@@ -93,27 +99,27 @@ public class FileLoader(string dataPath, string weatherPath)
                 continue;
             }
             var weatherCode = (WeatherCode)weatherCodeInt;
-            if (!DateTime.TryParse(lineElements[2], out var sunsetWithDateGtm0))
+            if (!DateTime.TryParse(lineElements[2], CultureInfo.InvariantCulture, out var sunsetWithDateGtm0))
             {
                 continue;
             }
             var sunsetWithDateGtmNy = sunsetWithDateGtm0.AddHours(-5);
             var sunset = TimeOnly.FromDateTime(sunsetWithDateGtmNy);
-            if (!DateTime.TryParse(lineElements[3], out var sunriseWithDateGtm0))
+            if (!DateTime.TryParse(lineElements[3], CultureInfo.InvariantCulture, out var sunriseWithDateGtm0))
             {
                 continue;
             }
             var sunriseWithDateGtmNy = sunriseWithDateGtm0.AddHours(-5);
             var sunrise = TimeOnly.FromDateTime(sunriseWithDateGtmNy);
-            if (!float.TryParse(lineElements[4],CultureInfo.InvariantCulture, out var temperature))
+            if (!float.TryParse(lineElements[4], CultureInfo.InvariantCulture, out var temperature))
             {
                 continue;
             }
-            if (!float.TryParse(lineElements[5],CultureInfo.InvariantCulture, out var rainSum))
+            if (!float.TryParse(lineElements[5], CultureInfo.InvariantCulture, out var rainSum))
             {
                 continue;
             }
-            if (!float.TryParse(lineElements[6],CultureInfo.InvariantCulture, out var snowSum))
+            if (!float.TryParse(lineElements[6], CultureInfo.InvariantCulture, out var snowSum))
             {
                 continue;
             }
