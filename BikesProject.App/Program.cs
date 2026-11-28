@@ -1,0 +1,69 @@
+﻿using BikesProject.App;
+
+if (args.Length < 1 || args.Length > 2)
+{
+    Console.WriteLine("USAGE: dotnet run -- <dirToScan> (<pathToWeather>)");
+    return;
+}
+string pathToWeather;
+if (args.Length == 1)
+{
+    pathToWeather = "weather21_03_to_26_09.csv";
+}
+else
+{
+    pathToWeather = args[1];
+}
+
+var configuratorData = Configurer.GetConfiguration();
+var filesList = DirectoryScanner.GetRidesData(args[0]);
+
+for (int i = 0; i < filesList.Count; i++)
+{
+    var unzippedFile = ZipLoader.LoadZip(filesList[i]);
+    var fileLoader = new FileLoader(unzippedFile, pathToWeather, configuratorData);
+    var data = fileLoader.GetData();
+    if (data == null)
+    {
+        continue;
+    }
+    
+    Console.WriteLine(new string('#', Console.WindowWidth));
+    Console.WriteLine($"{i + 1}/{filesList.Count} file: {Path.GetFileNameWithoutExtension(unzippedFile)}");
+    Console.WriteLine($"Rides loaded: {data.Rides.Count}");
+    Console.WriteLine($"Stations loaded: {data.Stations.Count}");
+    Console.WriteLine($"Weather days loaded: {data.Weather.Count}");
+
+    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine("GetStationsWithMaxAndMinBalance");
+    var(maxStation, minStation) = Queries.GetStationsWithMaxAndMinBalance(data);
+    Console.WriteLine($"Station with maximum balance: {maxStation.Item1}, {maxStation.Item2}");
+    Console.WriteLine($"Station with minimum balance: {minStation.Item1}, {minStation.Item2}");
+
+    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine("GetNumberOfRidesByWeather");
+    foreach (var tuple in Queries.GetNumberOfRidesByWeather(data))
+    {
+        Console.WriteLine($"{tuple.Item1.ToString(),25}: {tuple.Item2}");
+    }
+
+    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine("GetMeanDisplacementDependingOnWeather");
+    foreach (var tuple in Queries.GetMeanDisplacementDependingOnWeather(data))
+    {
+        Console.WriteLine($"{tuple.Item1.ToString(),25}: {tuple.Item2:0.00}km");
+    }
+
+    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine("GetNumberOfRidesOnDayAndAtNight");
+    var(dayRides, nightRides)=Queries.GetNumberOfRidesOnDayAndAtNight(data);
+    Console.WriteLine($"There was {dayRides} day rides and {nightRides} night rides");
+
+    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine("GetMeanRidesDurationOfElectricalAndClassicBikesDependingOnTemperature");
+    foreach (var tuple in Queries.GetMeanRidesDurationOfElectricalAndClassicBikesDependingOnTemperature(data))
+    {
+        Console.WriteLine($"Temperature: {tuple.Item1,2}, electrical bikes: {tuple.Item2,-5:0.00}min, classic bikes: {tuple.Item3,-5:0.00}min");
+    }
+    Console.WriteLine();
+}

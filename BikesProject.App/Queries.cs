@@ -48,8 +48,11 @@ public static class Queries
                 s => s.Id,
                 (t, s) => (t.Ride, t.StartStation, EndStation: s))
             .Select(t => (t.Ride,
-                Displacement: MathF.Sqrt(MathF.Pow(t.StartStation.Latitude - t.EndStation.Latitude, 2) +
-                                         MathF.Pow(t.StartStation.Longitude - t.EndStation.Longitude, 2))))
+                Displacement: MathF.Sqrt(MathF.Pow((t.StartStation.Latitude - t.EndStation.Latitude) * 111.1f, 2) +
+                                         MathF.Pow(
+                                             (t.StartStation.Longitude - t.EndStation.Longitude) * 111.3f *
+                                             MathF.Cos((t.StartStation.Latitude + t.EndStation.Latitude) / 2f *
+                                                 MathF.PI / 180f), 2))))
             .Join(data.Weather,
                 t => DateOnly.FromDateTime(t.Ride.Start),
                 w => w.Date,

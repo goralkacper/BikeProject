@@ -482,6 +482,3 @@ $RECYCLE.BIN/
 *.swp
 
 data
-BikesProject.App/Program.cs
-BikesProject.App/weather21_03_to_26_09.csv
-*.csv

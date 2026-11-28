@@ -8,14 +8,18 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
     readonly string _dataPath = dataPath;
     readonly string _weatherPath = weatherPath;
 
-    public Data GetData()
+    public Data? GetData()
     {
-        var (rides, stations) = GetRidesAndStations();
+        var (rides, stations, skip) = GetRidesAndStations();
+        if (skip)
+        {
+            return null;
+        }
         var weather = GetWeather(rides);
         return new Data(rides, stations, weather);
     }
 
-    public (List<Ride>, List<Station>) GetRidesAndStations()
+    (List<Ride>, List<Station>, bool) GetRidesAndStations()
     {
         var rides = new List<Ride>();
         var stations = new List<Station>();
@@ -52,7 +56,7 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
             {
                 continue;
             }
-            if (!_configuration.CheckData(DateOnly.FromDateTime(start)))
+            if (!_configuration.CheckData(DateOnly.FromDateTime(end)))
             {
                 continue;
             }
@@ -95,14 +99,15 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
 
             rides.Add(new Ride(id, bike, start, end, startStationId, endStationId, subscription));
         }
+        var skip = false;
         if (rides.Count == 0)
         {
-            throw new ArgumentException("No data to present");
+            skip = true;
         }
-        return (rides, stations);
+        return (rides, stations, skip);
     }
 
-    public List<WeatherData> GetWeather(List<Ride>? rides = null)
+    List<WeatherData> GetWeather(List<Ride>? rides = null)
     {
         var haveData = true;
         var earliestData = new DateOnly();
