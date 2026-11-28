@@ -4,8 +4,16 @@ namespace BikesProject.App;
 
 public class FileLoader(string dataPath, string weatherPath, ConfigurerData configuration)
 {
+    readonly ConfigurerData _configuration = configuration;
     readonly string _dataPath = dataPath;
     readonly string _weatherPath = weatherPath;
+
+    public Data GetData()
+    {
+        var (rides, stations) = GetRidesAndStations();
+        var weather = GetWeather();
+        return new Data(rides, stations, weather);
+    }
 
     public (List<Ride>, List<Station>) GetRidesAndStations()
     {
@@ -28,7 +36,7 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
             var bike = lineElements[1].Trim("\"").CompareTo("classic_bike", StringComparison.OrdinalIgnoreCase) == 0
                 ? BikeType.ClassicBike
                 : BikeType.ElectricBike;
-            if (!configuration.CheckBike(bike))
+            if (!_configuration.CheckBike(bike))
             {
                 continue;
             }
@@ -72,7 +80,7 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
                 lineElements[12].Trim("\"").CompareTo("member", StringComparison.OrdinalIgnoreCase) == 0
                     ? SubscriptionType.Member
                     : SubscriptionType.Casual;
-            if (!configuration.CheckSubscription(subscription))
+            if (!_configuration.CheckSubscription(subscription))
             {
                 continue;
             }
