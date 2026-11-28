@@ -95,6 +95,7 @@ public static class Queries
                 g.Where(r => r.Ride.Bike == BikeType.ClassicBike)
                     .Select(r => (r.Ride.End - r.Ride.Start).TotalMinutes)
                     .DefaultIfEmpty()
-                    .Average()));
+                    .Average()))
+            .OrderBy(t => t.Key);
     }
 }
