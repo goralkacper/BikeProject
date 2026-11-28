@@ -71,6 +71,10 @@ public class FileLoader(string dataPath, string weatherPath)
 
             rides.Add(new Ride(id, bike, start, end, startStationId, endStationId, subscription));
         }
+        if (rides.Count == 0)
+        {
+            throw new ArgumentException();
+        }
         return (rides, stations);
     }
 
