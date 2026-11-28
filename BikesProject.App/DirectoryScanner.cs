@@ -2,7 +2,7 @@ namespace BikesProject.App;
 
 public static class DirectoryScanner
 {
-    public static string GetRidesData(string directoryPath)
+    public static List<string> GetRidesData(string directoryPath)
     {
         if (!Directory.Exists(directoryPath))
         {
@@ -21,17 +21,48 @@ public static class DirectoryScanner
             throw new FileNotFoundException();
         }
 
+        var chosenFiles = new List<string>();
         string? fileNumberText;
         int fileNumber;
+        string? addMoreFilesText;
+        bool addMoreFiles;
         do
         {
-            Console.WriteLine("Choose file to analyze");
-            foreach (var file in files)
+            do
             {
-                Console.WriteLine($"{file.Key} {file.Value}");
+                Console.WriteLine("Choose file to analyze");
+                foreach (var file in files)
+                {
+                    Console.WriteLine($"{file.Key} {file.Value}");
+                }
+                fileNumberText = Console.ReadLine();
+            } while (!int.TryParse(fileNumberText, out fileNumber) || fileNumber < 0 || fileNumber >= files.Count);
+            if (!chosenFiles.Contains(files[fileNumber]))
+            {
+                chosenFiles.Add(files[fileNumber]);
             }
-            fileNumberText = Console.ReadLine();
-        } while (!int.TryParse(fileNumberText, out fileNumber) || fileNumber < 0 || fileNumber >= files.Count);
-        return files[fileNumber];
+            else
+            {
+                Console.WriteLine("You have already added this file");
+            }
+            Console.WriteLine("Do you want to add more files?");
+            addMoreFilesText = Console.ReadLine();
+            addMoreFiles = ConvertToBool(addMoreFilesText);
+        } while (addMoreFiles);
+        return chosenFiles;
+    }
+
+    static bool ConvertToBool(string? text)
+    {
+        if (text == null)
+        {
+            return false;
+        }
+        if (text.CompareTo("yes", StringComparison.OrdinalIgnoreCase) == 0 ||
+            text.CompareTo("y", StringComparison.OrdinalIgnoreCase) == 0 || text == "1")
+        {
+            return true;
+        }
+        return false;
     }
 }
