@@ -62,4 +62,30 @@ public class ConfigurerData
     public bool ElectricalBikes { get; set; }
     public bool IsCasual { get; set; }
     public bool IsMember { get; set; }
+
+    public bool CheckBike(BikeType bike)
+    {
+        if (bike == BikeType.ClassicBike && ClassicBikes)
+        {
+            return true;
+        }
+        if (bike == BikeType.ElectricBike && ElectricalBikes)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    public bool CheckSubscription(SubscriptionType subscription)
+    {
+        if (subscription == SubscriptionType.Casual && IsCasual)
+        {
+            return true;
+        }
+        if (subscription == SubscriptionType.Member && IsMember)
+        {
+            return true;
+        }
+        return false;
+    }
 }

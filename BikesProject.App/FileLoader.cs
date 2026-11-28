@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace BikesProject.App;
 
-public class FileLoader(string dataPath, string weatherPath)
+public class FileLoader(string dataPath, string weatherPath, ConfigurerData configuration)
 {
     readonly string _dataPath = dataPath;
     readonly string _weatherPath = weatherPath;
@@ -28,6 +28,10 @@ public class FileLoader(string dataPath, string weatherPath)
             var bike = lineElements[1].Trim("\"").CompareTo("classic_bike", StringComparison.OrdinalIgnoreCase) == 0
                 ? BikeType.ClassicBike
                 : BikeType.ElectricBike;
+            if (!configuration.CheckBike(bike))
+            {
+                continue;
+            }
             if (!DateTime.TryParse(lineElements[2].Trim("\""), CultureInfo.InvariantCulture, out var start))
             {
                 continue;
@@ -68,6 +72,10 @@ public class FileLoader(string dataPath, string weatherPath)
                 lineElements[12].Trim("\"").CompareTo("member", StringComparison.OrdinalIgnoreCase) == 0
                     ? SubscriptionType.Member
                     : SubscriptionType.Casual;
+            if (!configuration.CheckSubscription(subscription))
+            {
+                continue;
+            }
 
             rides.Add(new Ride(id, bike, start, end, startStationId, endStationId, subscription));
         }
