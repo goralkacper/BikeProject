@@ -45,6 +45,10 @@ public static class DirectoryScanner
             {
                 Console.WriteLine("You have already added this file");
             }
+            if (chosenFiles.Count == files.Count)
+            {
+                break;
+            }
             Console.WriteLine("Do you want to add more files?");
             addMoreFilesText = Console.ReadLine();
             addMoreFiles = ConvertToBool(addMoreFilesText);

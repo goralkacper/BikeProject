@@ -483,5 +483,5 @@ $RECYCLE.BIN/
 
 data
 BikesProject.App/Program.cs
-BikesProject.App/JC-202505-citibike-tripdata.csv
 BikesProject.App/weather21_03_to_26_09.csv
+*.csv
