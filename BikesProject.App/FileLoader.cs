@@ -11,7 +11,7 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
     public Data GetData()
     {
         var (rides, stations) = GetRidesAndStations();
-        var weather = GetWeather();
+        var weather = GetWeather(rides);
         return new Data(rides, stations, weather);
     }
 
@@ -44,7 +44,15 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
             {
                 continue;
             }
+            if (!_configuration.CheckData(DateOnly.FromDateTime(start)))
+            {
+                continue;
+            }
             if (!DateTime.TryParse(lineElements[3].Trim("\""), CultureInfo.InvariantCulture, out var end))
+            {
+                continue;
+            }
+            if (!_configuration.CheckData(DateOnly.FromDateTime(start)))
             {
                 continue;
             }
@@ -89,7 +97,7 @@ public class FileLoader(string dataPath, string weatherPath, ConfigurerData conf
         }
         if (rides.Count == 0)
         {
-            throw new ArgumentException();
+            throw new ArgumentException("No data to present");
         }
         return (rides, stations);
     }

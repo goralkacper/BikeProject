@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace BikesProject.App;
 
 public static class Configurer
@@ -52,6 +54,28 @@ public static class Configurer
                 configurerData.IsCasual = true;
                 break;
         }
+
+        DateOnly startDate;
+        DateOnly endDate;
+        do
+        {
+            Console.WriteLine("Choose start date (YYYY-MM-DD)");
+            string? startDateText;
+            do
+            {
+                startDateText = Console.ReadLine();
+            } while (!DateOnly.TryParse(startDateText, CultureInfo.InvariantCulture, out startDate));
+            Console.WriteLine("Choose end date (YYYY-MM-DD)");
+            string? endDateText;
+
+            do
+            {
+                endDateText = Console.ReadLine();
+            } while (!DateOnly.TryParse(endDateText, CultureInfo.InvariantCulture, out endDate));
+        } while (endDate <= startDate);
+        configurerData.StartDate = startDate;
+        configurerData.EndDate = endDate;
+
         return configurerData;
     }
 }
@@ -62,6 +86,8 @@ public class ConfigurerData
     public bool ElectricalBikes { get; set; }
     public bool IsCasual { get; set; }
     public bool IsMember { get; set; }
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
 
     public bool CheckBike(BikeType bike)
     {
@@ -87,5 +113,14 @@ public class ConfigurerData
             return true;
         }
         return false;
+    }
+
+    public bool CheckData(DateOnly date)
+    {
+        if (date < StartDate || date > EndDate)
+        {
+            return false;
+        }
+        return true;
     }
 }
