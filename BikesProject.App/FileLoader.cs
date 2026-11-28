@@ -74,8 +74,21 @@ public class FileLoader(string dataPath, string weatherPath)
         return (rides, stations);
     }
 
-    public List<WeatherData> GetWeather()
+    public List<WeatherData> GetWeather(List<Ride>? rides = null)
     {
+        var haveData = true;
+        var earliestData = new DateOnly();
+        var latestData = new DateOnly();
+        if (rides == null)
+        {
+            haveData = false;
+        }
+        else
+        {
+            earliestData = DateOnly.FromDateTime(rides.Min(r => r.Start));
+            latestData = DateOnly.FromDateTime(rides.Max(r => r.End));
+        }
+
         var weather = new List<WeatherData>();
 
         using var file = File.OpenRead(_weatherPath);
@@ -94,23 +107,31 @@ public class FileLoader(string dataPath, string weatherPath)
             {
                 continue;
             }
+            if (haveData && date > latestData)
+            {
+                break;
+            }
+            if (haveData && date < earliestData)
+            {
+                continue;
+            }
             if (!int.TryParse(lineElements[1], out var weatherCodeInt))
             {
                 continue;
             }
             var weatherCode = (WeatherCode)weatherCodeInt;
-            if (!DateTime.TryParse(lineElements[2], CultureInfo.InvariantCulture, out var sunsetWithDateGtm0))
-            {
-                continue;
-            }
-            var sunsetWithDateGtmNy = sunsetWithDateGtm0.AddHours(-5);
-            var sunset = TimeOnly.FromDateTime(sunsetWithDateGtmNy);
-            if (!DateTime.TryParse(lineElements[3], CultureInfo.InvariantCulture, out var sunriseWithDateGtm0))
+            if (!DateTime.TryParse(lineElements[2], CultureInfo.InvariantCulture, out var sunriseWithDateGtm0))
             {
                 continue;
             }
             var sunriseWithDateGtmNy = sunriseWithDateGtm0.AddHours(-5);
             var sunrise = TimeOnly.FromDateTime(sunriseWithDateGtmNy);
+            if (!DateTime.TryParse(lineElements[3], CultureInfo.InvariantCulture, out var sunsetWithDateGtm0))
+            {
+                continue;
+            }
+            var sunsetWithDateGtmNy = sunsetWithDateGtm0.AddHours(-5);
+            var sunset = TimeOnly.FromDateTime(sunsetWithDateGtmNy);
             if (!float.TryParse(lineElements[4], CultureInfo.InvariantCulture, out var temperature))
             {
                 continue;
