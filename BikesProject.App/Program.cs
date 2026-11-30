@@ -43,6 +43,7 @@ for (int i = 0; i < filesList.Count; i++)
     var data = fileLoader.GetData();
     if (data == null)
     {
+        Console.WriteLine($"NO DATA IN {unzippedFile}");
         File.Delete(unzippedFile);
         continue;
     }
