@@ -16,11 +16,29 @@ else
 }
 
 var configuratorData = Configurer.GetConfiguration();
-var filesList = DirectoryScanner.GetRidesData(args[0]);
+List<string> filesList;
+try
+{
+    filesList = DirectoryScanner.GetRidesData(args[0]);
+}
+catch (Exception e) when (e is DirectoryNotFoundException || e is FileNotFoundException)
+{
+    Console.WriteLine($"WRONG DIRECTORY {e.Message}");
+    return;
+}
 
 for (int i = 0; i < filesList.Count; i++)
 {
-    var unzippedFile = ZipLoader.LoadZip(filesList[i]);
+    string unzippedFile;
+    try
+    {
+        unzippedFile = ZipLoader.LoadZip(filesList[i]);
+    }
+    catch (Exception e) when (e is FileNotFoundException)
+    {
+        Console.WriteLine(e.Message);
+        return;
+    }
     var fileLoader = new FileLoader(unzippedFile, pathToWeather, configuratorData);
     var data = fileLoader.GetData();
     if (data == null)

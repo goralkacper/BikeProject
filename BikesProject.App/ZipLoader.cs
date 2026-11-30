@@ -20,6 +20,6 @@ public static class ZipLoader
                 return destination;
             }
         }
-        throw new FileNotFoundException();
+        throw new FileNotFoundException("FILE .csv NOT FOUND");
     }
 }
