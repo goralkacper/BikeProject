@@ -72,7 +72,7 @@ public static class Configurer
             {
                 endDateText = Console.ReadLine();
             } while (!DateOnly.TryParse(endDateText, CultureInfo.InvariantCulture, out endDate));
-        } while (endDate <= startDate);
+        } while (endDate < startDate);
         configurerData.StartDate = startDate;
         configurerData.EndDate = endDate;
 

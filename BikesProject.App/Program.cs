@@ -43,45 +43,55 @@ for (int i = 0; i < filesList.Count; i++)
     var data = fileLoader.GetData();
     if (data == null)
     {
+        File.Delete(unzippedFile);
         continue;
     }
     
-    Console.WriteLine(new string('#', Console.WindowWidth));
+    Console.WriteLine(new string('#', 70));
     Console.WriteLine($"{i + 1}/{filesList.Count} file: {Path.GetFileNameWithoutExtension(unzippedFile)}");
     Console.WriteLine($"Rides loaded: {data.Rides.Count}");
     Console.WriteLine($"Stations loaded: {data.Stations.Count}");
     Console.WriteLine($"Weather days loaded: {data.Weather.Count}");
 
-    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine(new string('=', 70));
     Console.WriteLine("GetStationsWithMaxAndMinBalance");
     var(maxStation, minStation) = Queries.GetStationsWithMaxAndMinBalance(data);
     Console.WriteLine($"Station with maximum balance: {maxStation.Item1}, {maxStation.Item2}");
     Console.WriteLine($"Station with minimum balance: {minStation.Item1}, {minStation.Item2}");
 
-    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine(new string('=', 70));
     Console.WriteLine("GetNumberOfRidesByWeather");
     foreach (var tuple in Queries.GetNumberOfRidesByWeather(data))
     {
         Console.WriteLine($"{tuple.Item1.ToString(),25}: {tuple.Item2}");
     }
 
-    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine(new string('=', 70));
     Console.WriteLine("GetMeanDisplacementDependingOnWeather");
     foreach (var tuple in Queries.GetMeanDisplacementDependingOnWeather(data))
     {
         Console.WriteLine($"{tuple.Item1.ToString(),25}: {tuple.Item2:0.00}km");
     }
 
-    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine(new string('=', 70));
     Console.WriteLine("GetNumberOfRidesOnDayAndAtNight");
     var(dayRides, nightRides)=Queries.GetNumberOfRidesOnDayAndAtNight(data);
     Console.WriteLine($"There was {dayRides} day rides and {nightRides} night rides");
 
-    Console.WriteLine(new string('=', Console.WindowWidth));
+    Console.WriteLine(new string('=', 70));
     Console.WriteLine("GetMeanRidesDurationOfElectricalAndClassicBikesDependingOnTemperature");
     foreach (var tuple in Queries.GetMeanRidesDurationOfElectricalAndClassicBikesDependingOnTemperature(data))
     {
-        Console.WriteLine($"Temperature: {tuple.Item1,2}, electrical bikes: {tuple.Item2,-5:0.00}min, classic bikes: {tuple.Item3,-5:0.00}min");
+        Console.Write($"Temperature: {tuple.Item1,2},");
+        if (configuratorData.ElectricalBikes)
+        {
+            Console.Write($"electric bikes: {tuple.Item2,-5:0.00}min ");
+        }
+        if (configuratorData.ClassicBikes)
+        {
+            Console.Write($"classic bikes: {tuple.Item3,-5:0.00}min");
+        }
+        Console.WriteLine();
     }
-    Console.WriteLine();
+    File.Delete(unzippedFile);
 }
